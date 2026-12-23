@@ -1,7 +1,7 @@
 
-# Welcome to your Lovable project
+# Welcome to your Bitwork.DK
 
-> **Bitwork hosting:** simple apps are hosted at `https://bitwork.dk/host/<app>/`. See [Bitwork hosting](#bitwork-hosting-bitworkdkhost) below.
+> **Bitwork hosting:** `https://bitwork.dk/pages/<folder>/` redirects to a static app on GitHub Pages; `https://bitwork.dk/host/<app>/` proxies a Firebase-hosted frontend and keeps the Bitwork URL. See [Bitwork hosting](#bitwork-hosting) below.
 
 
 ## Project info
@@ -78,11 +78,28 @@ Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/c
 
 ---
 
-## Bitwork hosting (bitwork.dk/host)
+## Bitwork hosting
 
-Simple web apps are published under this domain at
-`https://bitwork.dk/host/<app>/`. Each app keeps **its own GitHub repo** and
-deploys on its own. Adding an app needs **no DNS or Cloudflare change**.
+### GitHub Pages redirects (`/pages/<path>`)
+
+The Cloudflare Single Redirect rule `Pages folder redirects` sends a `302`
+from `https://bitwork.dk/pages/<path>` to `https://hoeghen.github.io/apps/<path>`,
+preserving nested paths and query strings. Visitors land on GitHub Pages.
+Requests to `www.bitwork.dk` redirect through `bitwork.dk`, keeping the path.
+
+To publish a static app, add a folder containing `index.html` and any assets
+it references with relative paths to the existing
+[`hoeghen/apps` GitHub Pages repo](https://github.com/hoeghen/apps). Once it
+publishes, use `https://bitwork.dk/pages/<folder>/`. No Firebase site or per-app
+DNS, Cloudflare, or Worker change is needed. Live example:
+[Tissetabel](https://bitwork.dk/pages/tissetabel/).
+
+### Bitwork hosting (bitwork.dk/host)
+
+The `bitwork-host` Worker proxies `https://bitwork.dk/host/<app>/` to a
+per-app Firebase Hosting site, so visitors stay on the Bitwork URL. Each app
+keeps **its own GitHub repo** and deploys on its own. Adding an app needs **no
+DNS or Cloudflare change**.
 
 Live apps:
 
@@ -90,7 +107,7 @@ Live apps:
 |---|---|---|
 | Gaucho | https://bitwork.dk/host/gaucho/ | [Bitwork-gaucho/Gaucho-frontend](https://github.com/Bitwork-gaucho/Gaucho-frontend) |
 
-### How it is set up
+#### How it is set up
 
 ```
 Browser: https://bitwork.dk/host/todo/some/page
@@ -118,10 +135,11 @@ Google Cloud project "bitworkhost"  (Firebase, free plan, billing off)
 The app name becomes part of the URL and the site name: lowercase letters,
 digits and hyphens, max 40 characters (e.g. `todo`, `time-log`).
 
-### Adding a new app
+#### Adding a new app
 
 Requirements: a static front-end whose build output is a folder of files
-(Vite/React/Vue/Svelte, plain HTML, …). No server code.
+(Vite/React/Vue/Svelte, plain HTML, …). Firebase Hosting itself does not
+provide a backend; any server code must run separately.
 
 **1. Create the Firebase site** (once per app)
 
@@ -197,7 +215,7 @@ npm run deploy:host
 The app is live at `https://bitwork.dk/host/<app>/` straight away. Run the
 same command for every update. Add the app to the table above.
 
-### Signing in
+#### Signing in
 
 Deploying needs a Google account with access to the `bitworkhost` project.
 
@@ -212,7 +230,7 @@ Deploying needs a Google account with access to the `bitworkhost` project.
 If the Firebase CLI says the Firebase API *requires a quota project*, set
 `GOOGLE_CLOUD_QUOTA_PROJECT=bitworkhost` in front of the command.
 
-### Updating, rolling back and removing
+#### Updating, rolling back and removing
 
 - **Update:** `npm run deploy:host` from the app's repo.
 - **Roll back:** Firebase console → project `bitworkhost` → Hosting → the
@@ -226,7 +244,7 @@ If the Firebase CLI says the Firebase API *requires a quota project*, set
   npx firebase-tools@latest hosting:sites:delete bitworkhost-<app> --project bitworkhost
   ```
 
-### Limits and things to know
+#### Limits and things to know
 
 - **36 sites** per Firebase project (one is the unused default site
   `bitworkhost`).
