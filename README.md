@@ -1,100 +1,40 @@
+# bitwork.dk
 
-# Welcome to your Bitwork.DK
+The Bitwork homepage, and the guide to hosting apps under `bitwork.dk`.
 
-> **Bitwork hosting:** `https://bitwork.dk/pages/<folder>/` redirects to a static app on GitHub Pages; `https://bitwork.dk/host/<app>/` proxies a Firebase-hosted frontend and keeps the Bitwork URL. See [Bitwork hosting](#bitwork-hosting) below.
+## Hosting an app: two options
 
+| | **Static** | **Firebase** |
+|---|---|---|
+| URL | `https://bitwork.dk/pages/<folder>/` | `https://bitwork.dk/host/<app>/` |
+| Address bar | Changes to `hoeghen.github.io/apps/<folder>/` | Stays on `bitwork.dk` |
+| Runs on | GitHub Pages | Firebase Hosting, behind a Cloudflare Worker |
+| Code lives in | A folder in [`hoeghen/apps`](https://github.com/hoeghen/apps) | The app's own repo |
+| Deploy | Push to `hoeghen/apps` | `npm run deploy:host` |
+| Setup per app | None | Create a Firebase site and add config |
+| Best for | Small pages with no build step | Built apps (Vite, React, …), PWAs, anything that should stay on `bitwork.dk` |
+| Example | [Tissetabel](https://bitwork.dk/pages/tissetabel/) | [Gaucho](https://bitwork.dk/host/gaucho/) |
 
-## Project info
+Both serve front-end files only: neither runs server code. Neither needs a DNS
+or Cloudflare change when you add an app.
 
-**URL**: https://lovable.dev/projects/78463398-5c9a-4ee3-bc72-5187b86e3090
+- [Option 1: Static](#option-1-static)
+- [Option 2: Firebase](#option-2-firebase)
+- [This homepage](#this-homepage)
 
-## How can I edit this code?
+## Option 1: Static
 
-There are several ways of editing your application.
+1. Add a folder with an `index.html` to [`hoeghen/apps`](https://github.com/hoeghen/apps).
+   Use relative paths for its assets (`./style.css`).
+2. Push to `main`.
+3. Once GitHub Pages has published, open `https://bitwork.dk/pages/<folder>/`.
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/78463398-5c9a-4ee3-bc72-5187b86e3090) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/78463398-5c9a-4ee3-bc72-5187b86e3090) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
-
----
-
-## Bitwork hosting
-
-### GitHub Pages redirects (`/pages/<path>`)
-
-The Cloudflare Single Redirect rule `Pages folder redirects` sends a `302`
-from `https://bitwork.dk/pages/<path>` to `https://hoeghen.github.io/apps/<path>`,
-preserving nested paths and query strings. Visitors land on GitHub Pages.
+**How it works:** the Cloudflare Single Redirect rule `Pages folder redirects`
+sends a `302` from `https://bitwork.dk/pages/<path>` to
+`https://hoeghen.github.io/apps/<path>`, keeping nested paths and query strings.
 Requests to `www.bitwork.dk` redirect through `bitwork.dk`, keeping the path.
 
-To publish a static app, add a folder containing `index.html` and any assets
-it references with relative paths to the existing
-[`hoeghen/apps` GitHub Pages repo](https://github.com/hoeghen/apps). Once it
-publishes, use `https://bitwork.dk/pages/<folder>/`. No Firebase site or per-app
-DNS, Cloudflare, or Worker change is needed. Live example:
-[Tissetabel](https://bitwork.dk/pages/tissetabel/).
-
-### Bitwork hosting (bitwork.dk/host)
+## Option 2: Firebase
 
 The `bitwork-host` Worker proxies `https://bitwork.dk/host/<app>/` to a
 per-app Firebase Hosting site, so visitors stay on the Bitwork URL. Each app
@@ -107,7 +47,7 @@ Live apps:
 |---|---|---|
 | Gaucho | https://bitwork.dk/host/gaucho/ | [Bitwork-gaucho/Gaucho-frontend](https://github.com/Bitwork-gaucho/Gaucho-frontend) |
 
-#### How it is set up
+### How it is set up
 
 ```
 Browser: https://bitwork.dk/host/todo/some/page
@@ -135,7 +75,7 @@ Google Cloud project "bitworkhost"  (Firebase, free plan, billing off)
 The app name becomes part of the URL and the site name: lowercase letters,
 digits and hyphens, max 40 characters (e.g. `todo`, `time-log`).
 
-#### Adding a new app
+### Adding a new app
 
 Requirements: a static front-end whose build output is a folder of files
 (Vite/React/Vue/Svelte, plain HTML, …). Firebase Hosting itself does not
@@ -203,7 +143,7 @@ Add `.firebase/` to `.gitignore`, and these scripts to `package.json`:
 
 ```json
 "build:host": "BASE_PATH=/host/<app>/ vite build",
-"deploy:host": "npm run build:host && npx -y firebase-tools@latest deploy --only hosting --project bitworkhost"
+"deploy:host": "npm run build:host && GOOGLE_CLOUD_QUOTA_PROJECT=bitworkhost npx -y firebase-tools@latest deploy --only hosting --project bitworkhost"
 ```
 
 **4. Deploy**
@@ -215,7 +155,7 @@ npm run deploy:host
 The app is live at `https://bitwork.dk/host/<app>/` straight away. Run the
 same command for every update. Add the app to the table above.
 
-#### Signing in
+### Signing in
 
 Deploying needs a Google account with access to the `bitworkhost` project.
 
@@ -227,10 +167,10 @@ Deploying needs a Google account with access to the `bitworkhost` project.
   into an app's `.claude/skills/` (or add it as a personal skill) to use it
   in that repo.
 
-If the Firebase CLI says the Firebase API *requires a quota project*, set
-`GOOGLE_CLOUD_QUOTA_PROJECT=bitworkhost` in front of the command.
+If another Firebase command says the API *requires a quota project*, put
+`GOOGLE_CLOUD_QUOTA_PROJECT=bitworkhost` in front of it. `deploy:host` already does.
 
-#### Updating, rolling back and removing
+### Updating, rolling back and removing
 
 - **Update:** `npm run deploy:host` from the app's repo.
 - **Roll back:** Firebase console → project `bitworkhost` → Hosting → the
@@ -244,7 +184,7 @@ If the Firebase CLI says the Firebase API *requires a quota project*, set
   npx firebase-tools@latest hosting:sites:delete bitworkhost-<app> --project bitworkhost
   ```
 
-#### Limits and things to know
+### Limits and things to know
 
 - **36 sites** per Firebase project (one is the unused default site
   `bitworkhost`).
@@ -260,3 +200,25 @@ If the Firebase CLI says the Firebase API *requires a quota project*, set
   `bitwork-host` and route `bitwork.dk/host*` still exist in Cloudflare, and
   restore them from [`worker.js`](https://github.com/Bitwork-gaucho/Gaucho-frontend/blob/main/.claude/skills/bitwork-host/references/worker.js)
   if needed.
+
+## This homepage
+
+The homepage is plain HTML and CSS with no build step. GitHub Pages serves it
+from this repo at the domain in `CNAME`. It is separate from both hosting options.
+
+| File | What it is |
+|---|---|
+| `index.html`, `ydelser.html`, `om-os.html`, `kontakt.html` | The pages |
+| `cv/index.html` | CV page |
+| `_navigation.html`, `_footer.html` | Shared parts, loaded by each page with `fetch` |
+| `styles.css`, `assets/` | Styling and images |
+| `verify.py` | Takes a screenshot of each page with Playwright |
+
+Preview locally (opening the files directly won't load the shared parts):
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000/`. With the server running, `python3 verify.py`
+writes screenshots to `screenshots/`, which git ignores.
